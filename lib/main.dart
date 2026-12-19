@@ -19,8 +19,53 @@ class ZexProxyApp extends StatelessWidget {
   }
 }
 
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  static const channel = MethodChannel(
+    'com.example.zex_proxy/vpn',
+  );
+
+  String status = 'VPN DISCONNECTED';
+  bool loading = false;
+  bool permissionGranted = false;
+
+  Future<void> connectVpn() async {
+    setState(() {
+      loading = true;
+    });
+
+    try {
+      final bool? granted =
+          await channel.invokeMethod<bool>('prepareVpn');
+
+      if (!mounted) return;
+
+      setState(() {
+        permissionGranted = granted == true;
+        status = permissionGranted
+            ? 'PERMISSION GRANTED - VPN NOT CONNECTED'
+            : 'VPN PERMISSION NOT GRANTED';
+      });
+    } on PlatformException catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        status = 'ERROR: ${e.message ?? "Unknown error"}';
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          loading = false;
+        });
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,26 +107,22 @@ class HomePage extends StatelessWidget {
                   vertical: 18,
                 ),
               ),
-              onPressed: () async {
-  const channel = MethodChannel('com.example.zex_proxy/vpn');
-
-  try {
-    final bool? granted =
-        await channel.invokeMethod<bool>('prepareVpn');
-
-    if (granted == true) {
-      debugPrint('Izin VPN diberikan. Tunnel belum aktif.');
-    }
-  } on PlatformException catch (e) {
-    debugPrint('Gagal meminta izin VPN: ${e.message}');
-  }
-},
-              child: const Text('CONNECT'),
+              onPressed: loading ? null : connectVpn,
+              child: Text(
+                loading ? 'PLEASE WAIT...' : 'CONNECT',
+              ),
             ),
-            const SizedBox(height: 15),
-            const Text(
-              'VPN DISCONNECTED',
-              style: TextStyle(color: Colors.white70),
+            const SizedBox(height: 20),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Text(
+                status,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Colors.white70,
+                  fontSize: 13,
+                ),
+              ),
             ),
           ],
         ),
