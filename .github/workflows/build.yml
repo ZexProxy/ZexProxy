@@ -4,8 +4,8 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'main.dart'
-      - 'zex_proxy_flutter_starter.zip'
+      - 'pubspec.yaml'
+      - 'lib/**'
       - '.github/workflows/build.yml'
 
 jobs:
@@ -16,27 +16,22 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Extract project
-        run: |
-          mkdir app
-          unzip zex_proxy_flutter_starter.zip -d app
-          cp main.dart app/lib/main.dart
-
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
 
       - name: Generate Android project
-        working-directory: app
         run: flutter create --platforms=android .
 
+      - name: Get dependencies
+        run: flutter pub get
+
       - name: Build APK
-        working-directory: app
         run: flutter build apk --release
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ZEX-PROXY-APK
-          path: app/build/app/outputs/flutter-apk/app-release.apk
+          path: build/app/outputs/flutter-apk/app-release.apk
