@@ -1,9 +1,10 @@
-name: Build ZEX PROXY APK 
+name: Build ZEX PROXY APK
 
 on:
   workflow_dispatch:
   push:
     paths:
+      - 'main.dart'
       - 'zex_proxy_flutter_starter.zip'
       - '.github/workflows/build.yml'
 
@@ -19,6 +20,7 @@ jobs:
         run: |
           mkdir app
           unzip zex_proxy_flutter_starter.zip -d app
+          cp main.dart app/lib/main.dart
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
