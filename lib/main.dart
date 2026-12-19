@@ -53,29 +53,35 @@ String country = 'Loading...';
     ['🇲🇲', 'Myanmar'],
   ];
     Future<void> fetchIP() async {
-    try {
-      final response = await http
-          .get(Uri.parse('https://ipapi.co/json/'));
+  try {
+    final response = await http
+        .get(Uri.parse('https://ipapi.co/json/'))
+        .timeout(const Duration(seconds: 15));
 
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
+    if (!mounted) return;
 
-        if (!mounted) return;
-
-        setState(() {
-          publicIP = data['ip'] ?? 'Unknown';
-          country = data['country_name'] ?? 'Unknown';
-        });
-      }
-    } catch (e) {
-      if (!mounted) return;
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
 
       setState(() {
-        publicIP = 'Connection failed';
-        country = 'Unknown';
+        publicIP = data['ip'] ?? 'Unknown';
+        country = data['country_name'] ?? 'Unknown';
+      });
+    } else {
+      setState(() {
+        publicIP = 'Unavailable';
+        country = 'Unavailable';
       });
     }
-   }
+  } catch (e) {
+    if (!mounted) return;
+
+    setState(() {
+      publicIP = 'Connection failed';
+      country = 'Unavailable';
+    });
+  }
+    }
 
   @override
   Widget build(BuildContext context) {
