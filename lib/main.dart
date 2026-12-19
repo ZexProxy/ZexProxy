@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'dart:io';
+
 void main() {
   runApp(const ZexProxyApp());
 }
@@ -62,7 +62,20 @@ class HomePage extends StatelessWidget {
                   vertical: 18,
                 ),
               ),
-              onPressed: () {},
+              onPressed: () async {
+  const channel = MethodChannel('com.example.zex_proxy/vpn');
+
+  try {
+    final bool? granted =
+        await channel.invokeMethod<bool>('prepareVpn');
+
+    if (granted == true) {
+      debugPrint('Izin VPN diberikan. Tunnel belum aktif.');
+    }
+  } on PlatformException catch (e) {
+    debugPrint('Gagal meminta izin VPN: ${e.message}');
+  }
+},
               child: const Text('CONNECT'),
             ),
             const SizedBox(height: 15),
