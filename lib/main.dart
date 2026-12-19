@@ -379,3 +379,4 @@ style: TextStyle(color: Colors.white54),
 ),
 );
 }
+}
