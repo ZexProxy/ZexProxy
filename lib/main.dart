@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 
 void main() {
   runApp(const ZexProxyApp());
@@ -30,10 +32,17 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+    @override
+  void initState() {
+    super.initState();
+    fetchIP();
+  }
   int selectedIndex = 0;
   int selectedServer = 0;
 
   bool connected = false;
+  String publicIP = 'Loading...';
+String country = 'Loading...';
 
   final servers = [
     ['🇮🇩', 'Indonesia'],
@@ -43,6 +52,30 @@ class _HomePageState extends State<HomePage> {
     ['🇰🇭', 'Cambodia'],
     ['🇲🇲', 'Myanmar'],
   ];
+    Future<void> fetchIP() async {
+    try {
+      final response = await http
+          .get(Uri.parse('https://ipapi.co/json/'));
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+
+        if (!mounted) return;
+
+        setState(() {
+          publicIP = data['ip'] ?? 'Unknown';
+          country = data['country_name'] ?? 'Unknown';
+        });
+      }
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        publicIP = 'Connection failed';
+        country = 'Unknown';
+      });
+    }
+   }
 
   @override
   Widget build(BuildContext context) {
@@ -199,8 +232,8 @@ class _HomePageState extends State<HomePage> {
 
           const SizedBox(height: 12),
 
-          infoCard('IP ADDRESS', 'Not available'),
-          infoCard('COUNTRY', 'Not detected'),
+          infoCard('IP ADDRESS', publicIP),
+          infoCard('COUNTRY', country),
           infoCard('PING', '-- ms'),
 
           const SizedBox(height: 25),
@@ -295,37 +328,24 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget ipScreen() {
-    return const Center(
-      child: Text(
-        'IP CHECK\n\nIP Address: Not available\nCountry: Not detected',
-        textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 17),
-      ),
-    );
+  return Center(
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const Icon(Icons.language, color: red, size: 70),
+        const SizedBox(height: 20),
+        const Text('IP CHECK',
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 20),
+        Text('IP Address: $publicIP'),
+        const SizedBox(height: 10),
+        Text('Country: $country'),
+        const SizedBox(height: 20),
+        ElevatedButton(
+          onPressed: fetchIP,
+          child: const Text('REFRESH IP'),
+        ),
+      ],
+    ),
+  );
   }
-
-  Widget accountScreen() {
-    return const Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.account_circle, color: red, size: 85),
-          SizedBox(height: 15),
-          Text(
-            'ZEX PROXY ACCOUNT',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 20,
-            ),
-          ),
-          SizedBox(height: 8),
-          Text(
-            'Guest User',
-            style: TextStyle(color: Colors.white54),
-          ),
-        ],
-      ),
-    );
-  }
-}
-          
