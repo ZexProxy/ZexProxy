@@ -283,7 +283,11 @@ class AccountPage extends StatelessWidget {
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(18), children: [
     Container(
       padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(26), gradient: const LinearGradient(colors: [Color(0xFF1A1A1A), Color(0xFF790000)],
+      decoration: BoxDecoration(
+  borderRadius: BorderRadius.circular(26),
+  gradient: const LinearGradient(
+    colors: [Color(0xFF1A1A1A), Color(0xFF790000)],
+  ),
 ),
       child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('PROFIL PELANGGAN', style: TextStyle(color: Colors.white70, fontWeight: FontWeight.bold, letterSpacing: 1)),
