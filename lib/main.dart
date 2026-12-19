@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 void main() {
   runApp(const ZexProxyApp());
 }
+
+const red = Color(0xFFE50914);
+const bg = Color(0xFF090909);
+const card = Color(0xFF191919);
 
 class ZexProxyApp extends StatelessWidget {
   const ZexProxyApp({super.key});
@@ -27,106 +30,301 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  static const channel = MethodChannel(
-    'com.example.zex_proxy/vpn',
-  );
+  int selectedIndex = 0;
+  int selectedServer = 0;
 
-  String status = 'VPN DISCONNECTED';
-  bool loading = false;
-  bool permissionGranted = false;
+  bool connected = false;
 
-  Future<void> connectVpn() async {
-    setState(() {
-      loading = true;
-    });
-
-    try {
-      final bool? granted =
-          await channel.invokeMethod<bool>('prepareVpn');
-
-      if (!mounted) return;
-
-      setState(() {
-        permissionGranted = granted == true;
-        status = permissionGranted
-            ? 'PERMISSION GRANTED - VPN NOT CONNECTED'
-            : 'VPN PERMISSION NOT GRANTED';
-      });
-    } on PlatformException catch (e) {
-      if (!mounted) return;
-
-      setState(() {
-        status = 'ERROR: ${e.message ?? "Unknown error"}';
-      });
-    } finally {
-      if (mounted) {
-        setState(() {
-          loading = false;
-        });
-      }
-    }
-  }
+  final servers = [
+    ['🇮🇩', 'Indonesia'],
+    ['🇸🇬', 'Singapore'],
+    ['🇯🇵', 'Japan'],
+    ['🇵🇭', 'Philippines'],
+    ['🇰🇭', 'Cambodia'],
+    ['🇲🇲', 'Myanmar'],
+  ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF090909),
+      backgroundColor: bg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF790000),
+        backgroundColor: bg,
         title: const Text(
           'ZEX PROXY',
-          style: TextStyle(fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: red,
+            fontWeight: FontWeight.bold,
+            letterSpacing: 2,
+          ),
         ),
         centerTitle: true,
       ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+      body: selectedIndex == 0
+          ? homeScreen()
+          : selectedIndex == 1
+              ? ipScreen()
+              : accountScreen(),
+      bottomNavigationBar: BottomNavigationBar(
+        backgroundColor: card,
+        selectedItemColor: red,
+        unselectedItemColor: Colors.white54,
+        currentIndex: selectedIndex,
+        onTap: (index) {
+          setState(() {
+            selectedIndex = index;
+          });
+        },
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home),
+            label: 'Home',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.language),
+            label: 'IP Check',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.person),
+            label: 'Account',
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget homeScreen() {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        children: [
+          const Icon(
+            Icons.shield,
+            color: red,
+            size: 85,
+          ),
+          const Text(
+            'ZEX PROXY',
+            style: TextStyle(
+              fontSize: 27,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 3,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'YOUR PRIVACY, OUR PRIORITY',
+            style: TextStyle(
+              color: Colors.white54,
+              fontSize: 11,
+              letterSpacing: 2,
+            ),
+          ),
+          const SizedBox(height: 30),
+
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(22),
+            decoration: BoxDecoration(
+              color: card,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: red.withOpacity(0.5)),
+            ),
+            child: Column(
+              children: [
+                Text(
+                  connected ? 'CONNECTED' : 'DISCONNECTED',
+                  style: TextStyle(
+                    color: connected ? Colors.green : red,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 17,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                GestureDetector(
+                  onTap: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'VPN server belum dikonfigurasi.',
+                        ),
+                      ),
+                    );
+                  },
+                  child: Container(
+                    width: 125,
+                    height: 125,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: red,
+                      boxShadow: [
+                        BoxShadow(
+                          color: red.withOpacity(0.35),
+                          blurRadius: 25,
+                        ),
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.power_settings_new,
+                      size: 65,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                const Text(
+                  'VPN SERVER NOT CONFIGURED',
+                  style: TextStyle(
+                    color: Colors.white54,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 25),
+
+          sectionTitle('SELECT SERVER'),
+
+          const SizedBox(height: 12),
+
+          ...List.generate(servers.length, (index) {
+            return serverTile(index);
+          }),
+
+          const SizedBox(height: 20),
+
+          sectionTitle('CONNECTION INFORMATION'),
+
+          const SizedBox(height: 12),
+
+          infoCard('IP ADDRESS', 'Not available'),
+          infoCard('COUNTRY', 'Not detected'),
+          infoCard('PING', '-- ms'),
+
+          const SizedBox(height: 25),
+        ],
+      ),
+    );
+  }
+
+  Widget serverTile(int index) {
+    final selected = selectedServer == index;
+
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          selectedServer = index;
+        });
+      },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: selected ? const Color(0xFF301010) : card,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: selected ? red : Colors.white12,
+          ),
+        ),
+        child: Row(
           children: [
-            const Icon(
-              Icons.shield,
-              color: Color(0xFFE50914),
-              size: 90,
+            Text(
+              servers[index][0],
+              style: const TextStyle(fontSize: 27),
             ),
-            const SizedBox(height: 20),
-            const Text(
-              'ZEX PROXY RED EDITION',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 35),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFE50914),
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 55,
-                  vertical: 18,
-                ),
-              ),
-              onPressed: loading ? null : connectVpn,
+            const SizedBox(width: 15),
+            Expanded(
               child: Text(
-                loading ? 'PLEASE WAIT...' : 'CONNECT',
-              ),
-            ),
-            const SizedBox(height: 20),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Text(
-                status,
-                textAlign: TextAlign.center,
+                servers[index][1],
                 style: const TextStyle(
-                  color: Colors.white70,
-                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
+            ),
+            Icon(
+              selected
+                  ? Icons.radio_button_checked
+                  : Icons.radio_button_off,
+              color: selected ? red : Colors.white54,
             ),
           ],
         ),
       ),
     );
   }
-}
+
+  Widget sectionTitle(String title) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Text(
+        title,
+        style: const TextStyle(
+          color: red,
+          fontWeight: FontWeight.bold,
+          letterSpacing: 1.5,
+        ),
+      ),
+    );
+  }
+
+  Widget infoCard(String title, String value) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: card,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(color: Colors.white54),
+          ),
+          Text(
+            value,
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget ipScreen() {
+    return const Center(
+      child: Text(
+        'IP CHECK\n\nIP Address: Not available\nCountry: Not detected',
+        textAlign: TextAlign.center,
+        style: TextStyle(fontSize: 17),
+      ),
+    );
+  }
+
+  Widget accountScreen() {
+    return const Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.account_circle, color: red, size: 85),
+          SizedBox(height: 15),
+          Text(
+            'ZEX PROXY ACCOUNT',
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 20,
+            ),
+          ),
+          SizedBox(height: 8),
+          Text(
+            'Guest User',
+            style: TextStyle(color: Colors.white54),
+          ),
+        ],
+      ),
+    );
+  }
+          
