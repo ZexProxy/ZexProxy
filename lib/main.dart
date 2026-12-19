@@ -327,25 +327,55 @@ String country = 'Loading...';
     );
   }
 
-  Widget ipScreen() {
-  return Center(
-    child: Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        const Icon(Icons.language, color: red, size: 70),
-        const SizedBox(height: 20),
-        const Text('IP CHECK',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 20),
-        Text('IP Address: $publicIP'),
-        const SizedBox(height: 10),
-        Text('Country: $country'),
-        const SizedBox(height: 20),
-        ElevatedButton(
-          onPressed: fetchIP,
-          child: const Text('REFRESH IP'),
-        ),
-      ],
-    ),
-  );
-  }
+ Widget ipScreen() {
+return Center(
+child: Column(
+mainAxisAlignment: MainAxisAlignment.center,
+children: [
+const Icon(Icons.language, color: red, size: 70),
+const SizedBox(height: 20),
+const Text(
+'IP CHECK',
+style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+),
+const SizedBox(height: 20),
+Text('IP Address: $publicIP'),
+const SizedBox(height: 10),
+Text('Country: $country'),
+const SizedBox(height: 20),
+ElevatedButton(
+onPressed: fetchIP,
+child: const Text('REFRESH IP'),
+),
+],
+),
+);
+}
+
+Widget accountScreen() {
+return Center(
+child: Column(
+mainAxisAlignment: MainAxisAlignment.center,
+children: [
+const Icon(
+Icons.account_circle,
+size: 80,
+color: red,
+),
+const SizedBox(height: 15),
+const Text(
+'GUEST USER',
+style: TextStyle(
+fontSize: 22,
+fontWeight: FontWeight.bold,
+),
+),
+const SizedBox(height: 10),
+const Text(
+'Welcome to ZEX PROXY',
+style: TextStyle(color: Colors.white54),
+),
+],
+),
+);
+}
