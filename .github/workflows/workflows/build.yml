@@ -1,4 +1,4 @@
-name: Build ZEX PROXY APK
+name: Build ZEX PROXY APK 
 
 on:
   workflow_dispatch:
