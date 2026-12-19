@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-
+import 'package:flutter/services.dart';
+import 'dart:io';
 void main() => runApp(const ZexProxyApp());
 
 const navy = Color(0xFFFFFFFF);
@@ -36,7 +37,27 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int index = 0;
   bool connected = false;
+static const vpnChannel = MethodChannel('com.example.zex_proxy/vpn');
 
+Future<void> connectVpn() async {
+  if (!Platform.isAndroid) return;
+
+  try {
+    final bool? granted = await vpnChannel.invokeMethod<bool>('prepareVpn');
+
+    if (granted == true && mounted) {
+      setState(() => connected = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Izin VPN diberikan. Tunnel belum aktif.')),
+      );
+    }
+  } on PlatformException catch (e) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Gagal meminta izin VPN: ${e.message}')),
+    );
+  }
+}
   final pages = const [
     HomePage(),
     SearchIpPage(),
