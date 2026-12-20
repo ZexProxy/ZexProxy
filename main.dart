@@ -206,20 +206,30 @@ class HomePage extends StatelessWidget {
 
 class SearchIpPage extends StatefulWidget {
   const SearchIpPage({super.key});
+
   @override
   State<SearchIpPage> createState() => _SearchIpPageState();
 }
+
 class _SearchIpPageState extends State<SearchIpPage> {
   final controller = TextEditingController();
+
   String mode = 'Ultimate Auto';
   int count = 5;
   bool searched = false;
-    bool loading = false;
+  bool loading = false;
+
   String resultIp = '';
   String resultCountry = '';
   String resultCity = '';
   String resultIsp = '';
   String resultAsn = '';
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
 
   Future<void> searchIP() async {
     final ip = controller.text.trim();
@@ -260,56 +270,100 @@ class _SearchIpPageState extends State<SearchIpPage> {
   }
 
   @override
-  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(18), children: [
-    const Text('Cari IP', style: TextStyle(fontSize: 27, fontWeight: FontWeight.w900, color: navy)),
-    const SizedBox(height: 5),
-    const Text('Masukkan IP untuk melihat informasi jaringan yang tersedia.'),
-    const SizedBox(height: 18),
-    TextField(
-      controller: controller,
-      keyboardType: TextInputType.url,
-      decoration: InputDecoration(
-        hintText: 'Contoh: 1.1.1.1',
-        prefixIcon: const Icon(Icons.gps_fixed),
-        filled: true, fillColor: Colors.white,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),
-      ),
-    ),
-    const SizedBox(height: 18),
-    const Text('PILIH MODE', style: TextStyle(fontWeight: FontWeight.w800, color: navy)),
-    const SizedBox(height: 8),
-    ...['Ultimate Auto', 'Full Scan', 'City Only', 'ISP / ASN Only', 'Country Only', 'Custom Mode'].map((m) =>
-      RadioListTile<String>(
-        value: m, groupValue: mode, onChanged: (v) => setState(() => mode = v!),
-        title: Text(m, style: const TextStyle(fontWeight: FontWeight.w700)),
-        subtitle: Text(_modeDescription(m)),
-        activeColor: blue, tileColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-      )),
-    const SizedBox(height: 14),
-    const Text('JUMLAH HASIL', style: TextStyle(fontWeight: FontWeight.w800, color: navy)),
-    Slider(value: count.toDouble(), min: 1, max: 15, divisions: 14, label: '$count', onChanged: (v) => setState(() => count = v.round())),
-    Text('$count hasil', style: const TextStyle(fontWeight: FontWeight.bold)),
-    const SizedBox(height: 14),
-    GradientButton(
-  text: loading ? 'MENCARI...' : '🚀 MULAI PENCARIAN',
-  onPressed: () => searchIP(),
-),
-      if (controller.text.trim().isEmpty) {
-        _notice(context, 'Masukkan alamat IP terlebih dahulu.');
-        return;
-      }
-      setState(() => searched = true);
-      _notice(context, 'Tahap demo: pencarian IP target belum diaktifkan. Gunakan fitur lookup IP yang sah pada integrasi berikutnya.');
-    }),
-    if (searched) ...[
-  const SizedBox(height: 16),
-  InfoCard(title: 'IP ADDRESS', text: resultIp),
-  InfoCard(title: 'COUNTRY', text: resultCountry),
-  InfoCard(title: 'CITY', text: resultCity),
-  InfoCard(title: 'ISP / PROVIDER', text: resultIsp),
-  InfoCard(title: 'ASN', text: resultAsn),
-],
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(18),
+      children: [
+        const Text(
+          'Cari IP',
+          style: TextStyle(
+            fontSize: 27,
+            fontWeight: FontWeight.w900,
+            color: navy,
+          ),
+        ),
+        const SizedBox(height: 5),
+        const Text('Masukkan IP untuk melihat informasi jaringan yang tersedia.'),
+        const SizedBox(height: 18),
+
+        TextField(
+          controller: controller,
+          keyboardType: TextInputType.url,
+          decoration: InputDecoration(
+            hintText: 'Contoh: 1.1.1.1',
+            prefixIcon: const Icon(Icons.gps_fixed),
+            filled: true,
+            fillColor: Colors.white,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide.none,
+            ),
+          ),
+        ),
+
+        const SizedBox(height: 18),
+        const Text(
+          'PILIH MODE',
+          style: TextStyle(fontWeight: FontWeight.w800, color: navy),
+        ),
+        const SizedBox(height: 8),
+
+        ...[
+          'Ultimate Auto',
+          'Full Scan',
+          'City Only',
+          'ISP / ASN Only',
+          'Country Only',
+          'Custom Mode'
+        ].map((m) => RadioListTile<String>(
+              value: m,
+              groupValue: mode,
+              onChanged: (v) => setState(() => mode = v!),
+              title: Text(m),
+              subtitle: Text(_modeDescription(m)),
+              activeColor: blue,
+              tileColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+            )),
+
+        const SizedBox(height: 14),
+        const Text(
+          'JUMLAH HASIL',
+          style: TextStyle(fontWeight: FontWeight.w800, color: navy),
+        ),
+
+        Slider(
+          value: count.toDouble(),
+          min: 1,
+          max: 15,
+          divisions: 14,
+          label: '$count',
+          onChanged: (v) => setState(() => count = v.round()),
+        ),
+
+        Text('$count hasil'),
+
+        const SizedBox(height: 14),
+
+        GradientButton(
+          text: loading ? 'MENCARI...' : '🚀 MULAI PENCARIAN',
+          onPressed: loading ? () {} : searchIP,
+        ),
+
+        if (searched) ...[
+          const SizedBox(height: 16),
+          InfoCard(title: 'IP ADDRESS', text: resultIp),
+          InfoCard(title: 'COUNTRY', text: resultCountry),
+          InfoCard(title: 'CITY', text: resultCity),
+          InfoCard(title: 'ISP / PROVIDER', text: resultIsp),
+          InfoCard(title: 'ASN', text: resultAsn),
+        ],
+      ],
+    );
+  }
+}
 String _modeDescription(String m) {
   switch (m) {
     case 'Full Scan': return 'Mode detail untuk data lookup yang tersedia.';
