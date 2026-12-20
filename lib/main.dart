@@ -39,19 +39,40 @@ class _HomePageState extends State<HomePage> {
   }
   int selectedIndex = 0;
   int selectedServer = 0;
+  int selectedMode = 0;
+
+final modes = [
+  'AUTO',
+  'HTTP',
+  'HTTPS / SSL',
+  'SSH',
+  'UDP',
+  'GAME',
+  'BROWSING',
+  'ALL REGION',
+];
 
   bool connected = false;
   String publicIP = 'Loading...';
 String country = 'Loading...';
 
   final servers = [
-    ['🇮🇩', 'Indonesia'],
-    ['🇸🇬', 'Singapore'],
-    ['🇯🇵', 'Japan'],
-    ['🇵🇭', 'Philippines'],
-    ['🇰🇭', 'Cambodia'],
-    ['🇲🇲', 'Myanmar'],
-  ];
+  ['🌍', 'All Region'],
+  ['🇮🇩', 'Indonesia'],
+  ['🇸🇬', 'Singapore'],
+  ['🇯🇵', 'Japan'],
+  ['🇵🇭', 'Philippines'],
+  ['🇰🇭', 'Cambodia'],
+  ['🇲🇲', 'Myanmar'],
+  ['🇺🇸', 'United States'],
+  ['🇬🇧', 'United Kingdom'],
+  ['🇩🇪', 'Germany'],
+  ['🇳🇱', 'Netherlands'],
+  ['🇫🇷', 'France'],
+  ['🇰🇷', 'South Korea'],
+  ['🇹🇭', 'Thailand'],
+  ['🇲🇾', 'Malaysia'],
+];
     Future<void> fetchIP() async {
 try {
 final response = await http
@@ -225,7 +246,37 @@ setState(() {
           ),
 
           const SizedBox(height: 25),
+          
+          sectionTitle('SELECT MODE'),
 
+          const SizedBox(height: 12),
+
+          Wrap(
+           spacing: 8,
+           runSpacing: 8,
+           children: List.generate(modes.length, (index) {
+            final selected = selectedMode == index;
+
+            return ChoiceChip(
+             label: Text(modes[index]),
+             selected: selected,
+             selectedColor: red,
+             backgroundColor: card,
+             labelStyle: TextStyle(
+              color: selected ? Colors.white : 
+           Colors.white70,
+               fontWeight: FontWeight.bold,
+             ),
+             onSelected: (value) {
+              setState(() {
+               selectedMode = index;
+              });
+             },
+            );
+           }),
+          ),
+
+          const SizedBox(height: 25),
           sectionTitle('SELECT SERVER'),
 
           const SizedBox(height: 12),
