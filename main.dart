@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 import 'dart:io';
 void main() => runApp(const ZexProxyApp());
 
@@ -212,6 +214,50 @@ class _SearchIpPageState extends State<SearchIpPage> {
   String mode = 'Ultimate Auto';
   int count = 5;
   bool searched = false;
+    bool loading = false;
+  String resultIp = '';
+  String resultCountry = '';
+  String resultCity = '';
+  String resultIsp = '';
+  String resultAsn = '';
+
+  Future<void> searchIP() async {
+    final ip = controller.text.trim();
+
+    if (InternetAddress.tryParse(ip) == null) {
+      _notice(context, 'Format IP tidak valid.');
+      return;
+    }
+
+    setState(() => loading = true);
+
+    try {
+      final response = await http
+          .get(Uri.parse('https://ipwho.is/$ip'))
+          .timeout(const Duration(seconds: 15));
+
+      final data = jsonDecode(response.body);
+
+      if (response.statusCode == 200 && data['success'] == true) {
+        final connection = data['connection'] ?? {};
+
+        setState(() {
+          resultIp = data['ip']?.toString() ?? '-';
+          resultCountry = data['country']?.toString() ?? '-';
+          resultCity = data['city']?.toString() ?? '-';
+          resultIsp = connection['isp']?.toString() ?? '-';
+          resultAsn = connection['asn']?.toString() ?? '-';
+          searched = true;
+        });
+      } else {
+        _notice(context, 'IP tidak ditemukan.');
+      }
+    } catch (e) {
+      _notice(context, 'Gagal mengambil data. Periksa internet.');
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(18), children: [
@@ -245,7 +291,10 @@ class _SearchIpPageState extends State<SearchIpPage> {
     Slider(value: count.toDouble(), min: 1, max: 15, divisions: 14, label: '$count', onChanged: (v) => setState(() => count = v.round())),
     Text('$count hasil', style: const TextStyle(fontWeight: FontWeight.bold)),
     const SizedBox(height: 14),
-    GradientButton(text: '🚀 MULAI PENCARIAN', onPressed: () {
+    GradientButton(
+  text: loading ? 'MENCARI...' : '🚀 MULAI PENCARIAN',
+  onPressed: () => searchIP(),
+),
       if (controller.text.trim().isEmpty) {
         _notice(context, 'Masukkan alamat IP terlebih dahulu.');
         return;
@@ -253,13 +302,14 @@ class _SearchIpPageState extends State<SearchIpPage> {
       setState(() => searched = true);
       _notice(context, 'Tahap demo: pencarian IP target belum diaktifkan. Gunakan fitur lookup IP yang sah pada integrasi berikutnya.');
     }),
-    if (searched) const Padding(
-      padding: EdgeInsets.only(top: 16),
-      child: InfoCard(title: 'Mode demo', text: 'Antarmuka pencarian siap. Hasil nyata memerlukan integrasi layanan lookup IP yang sah. Aplikasi ini tidak melakukan pemindaian jaringan atau mencari alamat IP pihak lain.'),
-    ),
-  ]);
-}
-
+    if (searched) ...[
+  const SizedBox(height: 16),
+  InfoCard(title: 'IP ADDRESS', text: resultIp),
+  InfoCard(title: 'COUNTRY', text: resultCountry),
+  InfoCard(title: 'CITY', text: resultCity),
+  InfoCard(title: 'ISP / PROVIDER', text: resultIsp),
+  InfoCard(title: 'ASN', text: resultAsn),
+],
 String _modeDescription(String m) {
   switch (m) {
     case 'Full Scan': return 'Mode detail untuk data lookup yang tersedia.';
