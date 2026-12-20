@@ -40,6 +40,12 @@ class _HomePageState extends State<HomePage> {
   int selectedIndex = 0;
   int selectedServer = 0;
   int selectedMode = 0;
+  final TextEditingController ipController =
+    TextEditingController();
+
+String searchedIP = '';
+String searchedCountry = '';
+bool isSearchingIP = false;
 
 final modes = [
   'AUTO',
@@ -105,6 +111,45 @@ setState(() {
 
 }
     }
+  Future<void> searchIP() async {
+  final ip = ipController.text.trim();
+
+  if (ip.isEmpty) return;
+
+  setState(() {
+    isSearchingIP = true;
+    searchedCountry = 'Searching...';
+  });
+
+  try {
+    final response = await http
+        .get(Uri.parse('https://ipwho.is/$ip'))
+        .timeout(const Duration(seconds: 15));
+
+    final data = jsonDecode(response.body);
+
+    if (!mounted) return;
+
+    setState(() {
+      if (response.statusCode == 200 &&
+          data['success'] == true) {
+        searchedIP = data['ip'] ?? ip;
+        searchedCountry = data['country'] ?? 'Unknown';
+      } else {
+        searchedIP = ip;
+        searchedCountry = 'IP not found';
+      }
+      isSearchingIP = false;
+    });
+  } catch (e) {
+    if (!mounted) return;
+
+    setState(() {
+      searchedCountry = 'Connection failed';
+      isSearchingIP = false;
+    });
+  }
+  }
 
   @override
   Widget build(BuildContext context) {
